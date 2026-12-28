@@ -55,6 +55,9 @@ jobs:
       - name: Run tests (workspace, all features)
         run: cargo test --workspace --all-features
 
+      - name: Certificate renewal script
+        run: ./deploy/scripts/test-renew-cert.sh
+
   # ── 1b. Dependency advisories ─────────────────────────────────────────────
   # cargo-audit against Cargo.lock; ignores live in .cargo/audit.toml with the
   # reason for each. A vulnerability fails the job, an "unmaintained"/"yanked"

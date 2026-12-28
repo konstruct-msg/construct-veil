@@ -95,17 +95,21 @@ validates each signed capability offline against `ISSUER_PUBKEY`.
 
 ## Cert renewal (host cron)
 
-Let's Encrypt issues 90-day leaf certs; renew at ~60 days. Example root crontab:
+Let's Encrypt issues 90-day leaf certs; renew at ~60 days. Example crontab, for a user who may run
+docker (root is not needed):
 
 ```cron
-0 3 * * 1 cd /opt/veil-front && ./scripts/renew-cert.sh >> /var/log/veil-renew.log 2>&1
+0 3 * * 1 cd /opt/veil-front && COMPOSE_FILE=docker-compose.prod.yml ./scripts/renew-cert.sh >> /opt/veil-front/renew.log 2>&1
 ```
 
 The renew script:
 
 1. `docker compose run --rm certbot renew --webroot -w /var/www/certbot`
-2. If cert mtime changed: `docker compose restart relay`
-3. Re-derive SPKI if your leaf key rotated (prefer `certbot --reuse-key`)
+2. Compares the cert the relay serves with the one in the volume; if they differ, restarts the
+   relay and checks that it serves the new one
+3. If the key changed, does not restart (clients pin it), and exits 1
+
+`./deploy/scripts/test-renew-cert.sh` checks this against a local TLS listener.
 
 ## Stop / inspect / debug
 
